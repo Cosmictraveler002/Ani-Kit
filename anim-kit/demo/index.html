@@ -94,7 +94,7 @@
         background: var(--bg);
       }
       #preloader .glyph-wrap { position: relative; }
-      #preloader svg { display: block; width: 76px; height: 343px; }
+      #preloader svg { display: block; width: min(560px, 78vw); height: auto; }
       #preloader .ghost { position: absolute; inset: 0; opacity: 0.2; }
       #preloader [data-counter] {
         position: absolute;
@@ -118,15 +118,15 @@
       }
 
       /* ---- horizontal scroll ---- */
-      #hscroll { padding: 0; }
-      #hscroll .h-section { position: relative; height: 100vh; overflow: hidden; }
-      #hscroll .h-track {
+      .fx-hscroll { padding: 0; }
+      .fx-hscroll .h-section { position: relative; height: 100vh; overflow: hidden; }
+      .fx-hscroll .h-track {
         display: flex;
         height: 100%;
         width: max-content;
         will-change: transform;
       }
-      #hscroll .h-panel {
+      .fx-hscroll .h-panel {
         width: 78vw;
         height: 100%;
         flex: none;
@@ -135,7 +135,7 @@
         justify-content: center;
         padding: 6vh 4vw;
       }
-      #hscroll .h-panel .frame {
+      .fx-hscroll .h-panel .frame {
         width: 100%;
         height: 100%;
         border-radius: 24px;
@@ -147,7 +147,7 @@
         font-size: clamp(24px, 3vw, 48px);
         letter-spacing: -0.03em;
       }
-      #hscroll .h-panel img {
+      .fx-hscroll .h-panel img {
         position: absolute;
         inset: 0;
         width: 100%;
@@ -170,7 +170,7 @@
       .stack-cards {
         display: flex;
         gap: 16px;
-        width: min(1280px, 92vw);
+        width: min(1280px, 100%);
         align-items: stretch;
         justify-content: center;
       }
@@ -193,8 +193,8 @@
       .stack-cards .ak-card .num { font-size: 56px; font-weight: 600; letter-spacing: -0.04em; }
 
       /* ---- scatter band ---- */
-      #scatter { padding: 0; overflow: hidden; }
-      #scatter .s-pin {
+      .fx-scatter { padding: 0; overflow: hidden; }
+      .fx-scatter .s-pin {
         position: relative;
         background: var(--fg);
         color: var(--bg);
@@ -203,7 +203,7 @@
         align-items: center;
         overflow: hidden;
       }
-      #scatter .s-line {
+      .fx-scatter .s-line {
         flex: none;
         white-space: nowrap;
         font-size: 25vw;
@@ -213,8 +213,8 @@
         padding: 0 101vw;
         will-change: transform;
       }
-      #scatter .ak-char { display: inline-block; will-change: transform; }
-      #scatter .ak-space { display: inline-block; white-space: pre; }
+      .fx-scatter .ak-char { display: inline-block; will-change: transform; }
+      .fx-scatter .ak-space { display: inline-block; white-space: pre; }
 
       /* ---- drag strip ---- */
       .drag-viewport { overflow: hidden; padding: 8px 0; }
@@ -479,7 +479,7 @@
         .stack-cards .ak-card { height: auto; }
         .stack-wrap { height: auto; }
         .stack-viewport { position: static; height: auto; padding: 40px 0; }
-        #hscroll .h-panel { width: 92vw; }
+        .fx-hscroll .h-panel { width: 92vw; }
       }
     /* ---------- Reel text — per-character reel cells ---------- */
     [data-reel] {
@@ -695,6 +695,7 @@
 
     /* wordmarkWave — the closing band simulates as liquid type (three.js) */
     .wave-band {
+      container-type: inline-size;
       background: linear-gradient(180deg, #0a2fb4 0%, #1668ff 70%, #2f7cff 100%);
       color: #fff;
       padding: clamp(40px, 7vw, 96px) 0 clamp(24px, 4vw, 48px);
@@ -706,66 +707,570 @@
       margin: clamp(24px, 4vw, 56px) 0 0;
       white-space: nowrap;
       text-align: center;
-      font: 400 clamp(96px, 24vw, 380px)/0.84 Impact, "Haettenschweiler", "Arial Narrow", sans-serif;
+      font: 400 clamp(72px, 24cqi, 380px)/0.84 Impact, "Haettenschweiler", "Arial Narrow", sans-serif;
       letter-spacing: 0.01em;
     }
+
+    /* ================================================================ */
+    /* Categorised layout — category heads, effect blocks, index tiles   */
+    /* (same tokens as everything above: --bg/--fg mixes, 24px radii,    */
+    /*  999px pills, 0.2em uppercase labels)                             */
+    /* ================================================================ */
+    section.cat { padding: 0; }
+    .cat-head {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 200px 32px 0;
+    }
+    .cat-head h2 { margin-bottom: 18px; }
+    .cat-head .cat-blurb {
+      font-size: clamp(16px, 1.6vw, 20px);
+      line-height: 1.5;
+      max-width: 56ch;
+      margin: 0 0 32px;
+      color: color-mix(in srgb, currentColor 70%, transparent);
+    }
+    .fx { padding: 120px 32px 0; scroll-margin-top: 80px; }
+    .fx > .fx-in { max-width: 1280px; margin: 0 auto; }
+    .fx--bleed { padding-left: 0; padding-right: 0; }
+    .fx--bleed > .fx-in { padding: 0 32px; }
+    .fx-note { font-size: 15px; line-height: 1.55; max-width: 62ch; opacity: 0.7; margin: 0; }
+    .last-cat { padding-bottom: 140px; }
+
+    /* injected "open ↗" chip — the copy-prompt pill, filled */
+    .copy-prompt.fx-open-chip { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .copy-prompt.fx-open-chip:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* index: one tile per category (the stacked-card look) */
+    .cat-index {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+      gap: 16px;
+    }
+    .cat-tile {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 24px;
+      border-radius: 24px;
+      border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+      background: color-mix(in srgb, var(--fg) 6%, transparent);
+      transition: border-color 250ms ease, background 250ms ease;
+    }
+    .cat-tile:hover { border-color: color-mix(in srgb, var(--fg) 45%, transparent); }
+    .cat-tile__head {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      text-decoration: none;
+    }
+    .cat-tile__num { font-size: 13px; font-variant-numeric: tabular-nums; opacity: 0.5; }
+    .cat-tile__name { font-size: 26px; font-weight: 600; letter-spacing: -0.03em; flex: 1; }
+    .cat-tile__count { font-size: 13px; opacity: 0.5; }
+    .cat-tile__head:hover .cat-tile__name { text-decoration: underline; text-underline-offset: 4px; }
+    .cat-tile__blurb { margin: 0; font-size: 14px; line-height: 1.45; opacity: 0.6; }
+    .cat-tile__fx { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; }
+    .fx-pill {
+      font: inherit;
+      font-size: 12px;
+      padding: 6px 12px;
+      border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+    .fx-pill:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .fx-pill:focus-visible,
+    .fxw-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+    /* revealRule demo — spec rows divided by drawn rules */
+    .spec-rows { display: grid; gap: 0; max-width: 960px; }
+    .spec-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      padding: 18px 0;
+      font-size: clamp(18px, 2.2vw, 28px);
+      letter-spacing: -0.02em;
+    }
+    .spec-row span:last-child { opacity: 0.5; }
+
+    /* ================================================================ */
+    /* Category side rail — sticky on desktop, a drawer under 1024px      */
+    /* ================================================================ */
+    .shell {
+      display: grid;
+      grid-template-columns: 268px minmax(0, 1fr);
+      align-items: start;
+    }
+    .shell > main { min-width: 0; }
+    .side {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: 84px 14px 40px 18px;
+      border-right: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+      scrollbar-width: thin;
+      z-index: 5;
+    }
+    .side__search {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 18px;
+      border: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--fg) 4%, transparent);
+      font-size: 13px;
+      transition: border-color 180ms ease;
+    }
+    .side__search:focus-within { border-color: var(--primary); }
+    .side__search svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; opacity: 0.55; }
+    .side__search input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+    }
+    .side__search input::-webkit-search-cancel-button { display: none; }
+    .side__search kbd {
+      font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      padding: 1px 6px;
+      border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent);
+      border-radius: 5px;
+      opacity: 0.6;
+    }
+    .side__group { margin: 0 0 18px; }
+    .side__group[hidden] { display: none; }
+    .side__cat {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: color-mix(in srgb, currentColor 62%, transparent);
+      border-radius: 8px;
+      transition: color 180ms ease;
+    }
+    .side__cat:hover,
+    .side__group.is-current .side__cat { color: var(--fg); }
+    .side__num {
+      display: grid;
+      place-items: center;
+      flex: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      font-size: 10px;
+      letter-spacing: 0;
+      font-variant-numeric: tabular-nums;
+      background: color-mix(in srgb, var(--fg) 9%, transparent);
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .side__group.is-current .side__num { background: var(--fg); color: var(--bg); }
+    .side__count { margin-left: auto; font-weight: 400; letter-spacing: 0; opacity: 0.6; }
+    .side__list { list-style: none; margin: 4px 0 0; padding: 0; }
+    .side__list li[hidden] { display: none; }
+    .side__item { position: relative; display: flex; align-items: center; }
+    .side__fx {
+      flex: 1;
+      min-width: 0;
+      display: block;
+      padding: 7px 40px 7px 39px;
+      border-radius: 10px;
+      font-size: 14px;
+      text-decoration: none;
+      color: color-mix(in srgb, currentColor 72%, transparent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 180ms ease, color 180ms ease;
+    }
+    .side__fx:hover { color: var(--fg); background: color-mix(in srgb, var(--fg) 6%, transparent); }
+    .side__fx.is-active {
+      color: var(--primary);
+      background: color-mix(in srgb, var(--primary) 13%, transparent);
+      font-weight: 600;
+    }
+    html.dark .side__fx.is-active { color: color-mix(in srgb, var(--primary) 55%, #fff); }
+    .side__open {
+      position: absolute;
+      right: 6px;
+      font: inherit;
+      font-size: 11px;
+      line-height: 1;
+      padding: 5px 8px;
+      border: 1px solid color-mix(in srgb, var(--fg) 25%, transparent);
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity 160ms ease, background 160ms ease, color 160ms ease;
+    }
+    .side__item:hover .side__open,
+    .side__item:focus-within .side__open,
+    .side__fx.is-active + .side__open { opacity: 1; }
+    .side__open:hover { background: var(--fg); color: var(--bg); }
+    .side__open:focus-visible,
+    .side__fx:focus-visible,
+    .side__cat:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .side__guide .side__fx { padding-left: 39px; }
+    .side__empty { font-size: 13px; opacity: 0.6; padding: 0 8px; }
+    .side mark { background: color-mix(in srgb, var(--primary) 28%, transparent); color: inherit; border-radius: 3px; }
+
+    /* filter chips over the index (the dock's pill, at rest / selected) */
+    .cat-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 22px; }
+    .cat-chip {
+      font: inherit;
+      font-size: 13px;
+      padding: 8px 14px;
+      border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+    .cat-chip:hover { border-color: var(--fg); }
+    .cat-chip[aria-pressed="true"] { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .cat-chip:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+    .cat-chip span { opacity: 0.55; margin-left: 4px; font-variant-numeric: tabular-nums; }
+    .cat-tile[hidden] { display: none; }
+
+    .side-toggle {
+      display: none;
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 90;
+      font: inherit;
+      font-size: 13px;
+      padding: 10px 18px;
+      border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+      border-radius: 999px;
+      background: var(--bg);
+      color: var(--fg);
+      cursor: pointer;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    }
+    .side-toggle:hover { background: var(--fg); color: var(--bg); }
+    .side-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: color-mix(in srgb, #000 45%, transparent);
+    }
+    .side-scrim[hidden] { display: none; }
+
+    @media (max-width: 1024px) {
+      .shell { display: block; }
+      .side {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(320px, 86vw);
+        height: auto;
+        z-index: 120;
+        padding-top: 24px;
+        background: var(--bg);
+        border-right: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+        box-shadow: 24px 0 80px rgba(0, 0, 0, 0.3);
+        transform: translateX(-105%);
+        /* the curtain ease; visibility flips only after the slide-out */
+        transition: transform 500ms cubic-bezier(0.76, 0, 0.2, 1), visibility 0s linear 500ms;
+        visibility: hidden;
+      }
+      .side.is-open { transform: none; visibility: visible; transition-delay: 0s, 0s; }
+      .side-toggle { display: block; }
+    }
+    html.solo .shell { display: block; }
+
+    /* ================================================================ */
+    /* Effect window — isolated live demo + sidebar (prompt · JS · HTML) */
+    /* ================================================================ */
+    html.fxw-open { overflow: hidden; }
+    .fx-window {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(10px, 2.4vw, 32px);
+    }
+    .fx-window[hidden] { display: none; }
+    .fx-window__scrim {
+      position: absolute;
+      inset: 0;
+      background: color-mix(in srgb, #000 55%, transparent);
+      backdrop-filter: blur(6px);
+    }
+    .fx-window__panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: min(1480px, 100%);
+      height: 100%;
+      background: var(--bg);
+      color: var(--fg);
+      border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.4);
+    }
+    .fx-window__bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px 12px 20px;
+      border-bottom: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+      font-size: 13px;
+    }
+    .fx-window__bar .brand { font-weight: 700; letter-spacing: -0.03em; }
+    .fxw-crumb {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: color-mix(in srgb, currentColor 55%, transparent);
+    }
+    .fxw-btn {
+      font: inherit;
+      font-size: 12px;
+      line-height: 1;
+      padding: 7px 12px;
+      border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent);
+      border-radius: 999px;
+      background: transparent;
+      color: var(--fg);
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 180ms ease, color 180ms ease, border-color 180ms ease;
+    }
+    .fxw-btn:hover { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .fx-window__body {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) min(440px, 36%);
+    }
+    .fx-window__stage {
+      position: relative;
+      min-height: 0;
+      background: var(--bg);
+    }
+    .fx-window__stage iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      opacity: 0;
+      transition: opacity 400ms ease;
+    }
+    .fx-window__stage iframe.is-ready { opacity: 1; }
+    .fx-window__stage .fxw-loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      opacity: 0.45;
+    }
+    .fx-window__side {
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-left: 1px solid color-mix(in srgb, var(--fg) 18%, transparent);
+      padding: 26px 24px 40px;
+      scrollbar-width: thin;
+    }
+    .fxw-id {
+      font-size: clamp(30px, 3vw, 44px);
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      font-weight: 600;
+      margin: 0 0 8px;
+      word-break: break-word;
+    }
+    .fxw-title { margin: 0 0 14px; font-size: 14px; opacity: 0.6; }
+    .fxw-summary { margin: 0 0 22px; font-size: 15px; line-height: 1.55; }
+    .fxw-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+    .fxw-actions .copy-prompt { margin: 0; font-size: 13px; padding: 10px 16px; }
+    .fxw-actions .copy-prompt.fxw-cta { background: var(--fg); border-color: var(--fg); color: var(--bg); }
+    .fxw-actions .copy-prompt.fxw-cta:hover { background: var(--primary); border-color: var(--primary); color: #fff; }
+    .fxw-block { margin: 0 0 22px; padding: 0; }
+    .fxw-h {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.16em;
+      color: color-mix(in srgb, currentColor 60%, transparent);
+    }
+    .fxw-h .copy-prompt { margin: 0; font-weight: 400; letter-spacing: 0; text-transform: none; }
+    .fxw-block pre {
+      margin: 0;
+      padding: 14px 16px;
+      overflow-x: auto;
+      background: color-mix(in srgb, var(--fg) 5%, transparent);
+      border: 1px solid color-mix(in srgb, var(--fg) 16%, transparent);
+      border-radius: 12px;
+      font: 12.5px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      white-space: pre;
+    }
+    .fxw-block details > summary {
+      cursor: pointer;
+      list-style: none;
+    }
+    .fxw-block details > summary::-webkit-details-marker { display: none; }
+    .fxw-block details > summary::after { content: "+"; font-weight: 400; font-size: 14px; }
+    .fxw-block details[open] > summary::after { content: "–"; }
+    .fxw-opts { width: 100%; border-collapse: collapse; font-size: 12.5px; line-height: 1.45; }
+    .fxw-opts td {
+      padding: 8px 8px 8px 0;
+      vertical-align: top;
+      border-top: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+    }
+    .fxw-opts td:first-child { font-weight: 700; white-space: nowrap; }
+    .fxw-opts td:nth-child(2) { opacity: 0.6; white-space: nowrap; }
+    .fxw-notes { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.55; }
+    .fxw-notes li { margin-bottom: 6px; }
+    .fx-window__side code {
+      font: 0.92em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: color-mix(in srgb, var(--fg) 7%, transparent);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+    .fx-window__side pre code { background: none; padding: 0; }
+    .fxw-docs { font-size: 13px; }
+    .fxw-empty { font-size: 13px; opacity: 0.7; }
+
+    @media (max-width: 900px) {
+      .fx-window__body { grid-template-columns: 1fr; grid-template-rows: 55% 45%; }
+      .fx-window__side { border-left: 0; border-top: 1px solid color-mix(in srgb, var(--fg) 18%, transparent); }
+      .fxw-crumb { display: none; }
+      .fx-window__bar { gap: 6px; padding: 10px; }
+      .fx-window__bar .brand { flex: 1; }
+      #fxw-tab { display: none; }
+      .cat-head { padding-top: 140px; }
+    }
+
+    /* ---------- solo mode: one effect alone inside the window's iframe ---------- */
+    html.solo .fx-head { display: none; }
+    html.solo .fx:first-of-type { padding-top: 48px; }
+    .solo-spacer {
+      height: 85vh;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.2em;
+      color: color-mix(in srgb, currentColor 45%, transparent);
+      padding: 0 24px;
+      text-align: center;
+    }
+    .solo-unknown { padding: 120px 32px; font-size: 18px; }
     </style>
   </head>
   <body>
-    <!-- 1. Preloader -->
-    <div id="preloader" data-preloader>
+    <!--
+      Layout: hero → index → one <section class="cat"> per taxonomy category
+      (scripts/prompts.mjs TAXONOMY order) → one <article data-fx="id"> per effect.
+      Clicking "open ↗" (or an index pill) opens the effect window: this same page
+      loaded as ?fx=<id> in an iframe (solo mode — demo.js strips everything but
+      that article and wires only that effect) beside a sidebar with the copy
+      prompt, the JS and the markup.
+      data-solo="ids" on page chrome = which solo windows keep that element.
+    -->
+
+    <!-- Preloader — ANIKIT wordmark fills bottom→top, then blows up -->
+    <div id="preloader" data-preloader data-solo="preloader">
       <div data-backdrop></div>
       <div class="glyph-wrap">
-        <svg data-glyph viewBox="0 0 76 343" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M75.1094 280.561H0V342.453H75.1094V280.561Z" fill="currentColor" />
-          <path d="M19.4107 251.481L4.34375 106.642V0H70.8032V106.642L55.7362 251.481H19.4107Z" fill="currentColor" />
+        <svg data-glyph viewBox="0 0 486 100" fill="currentColor" fill-rule="evenodd" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="ANIKIT">
+          <path d="M0 100 34 0h32l34 100H76l-7-21H31l-7 21ZM37 60h26L50 22Z" />
+          <path transform="translate(116 0)" d="M0 100V0h24l34 56V0h24v100H58L24 44v56Z" />
+          <path transform="translate(214 0)" d="M0 0h24v100H0Z" />
+          <path transform="translate(254 0)" d="M0 0h24v40L56 0h30L48 46l42 54H60L32 62l-8 9v29H0Z" />
+          <path transform="translate(360 0)" d="M0 0h24v100H0Z" />
+          <path transform="translate(400 0)" d="M0 0h86v22H55v78H31V22H0Z" />
         </svg>
-        <svg class="ghost" viewBox="0 0 76 343" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <path d="M75.1094 280.561H0V342.453H75.1094V280.561Z" fill="currentColor" />
-          <path d="M19.4107 251.481L4.34375 106.642V0H70.8032V106.642L55.7362 251.481H19.4107Z" fill="currentColor" />
+        <svg class="ghost" viewBox="0 0 486 100" fill="currentColor" fill-rule="evenodd" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M0 100 34 0h32l34 100H76l-7-21H31l-7 21ZM37 60h26L50 22Z" />
+          <path transform="translate(116 0)" d="M0 100V0h24l34 56V0h24v100H58L24 44v56Z" />
+          <path transform="translate(214 0)" d="M0 0h24v100H0Z" />
+          <path transform="translate(254 0)" d="M0 0h24v40L56 0h30L48 46l42 54H60L32 62l-8 9v29H0Z" />
+          <path transform="translate(360 0)" d="M0 0h24v100H0Z" />
+          <path transform="translate(400 0)" d="M0 0h86v22H55v78H31V22H0Z" />
         </svg>
       </div>
       <div data-counter class="ak-counter">0</div>
     </div>
 
-    <!-- 2. Nav (hide on scroll) -->
-    <nav data-nav>
+    <!-- Nav (hide on scroll) -->
+    <nav data-nav data-solo="navHide menuOverlay">
       <span class="brand">ANIM·KIT</span>
       <div class="links">
-        <a class="ak-underline" href="#text">Text</a>
-        <a class="ak-underline" href="#hscroll">Scroll</a>
-        <a class="ak-underline" href="#loop">Loops</a>
-        <a class="ak-underline" href="#ui">UI</a>
+        <a class="ak-underline" href="#index">Index</a>
+        <a class="ak-underline" href="#cat-text">Text</a>
+        <a class="ak-underline" href="#cat-scroll">Scroll</a>
+        <a class="ak-underline" href="#cat-webgl">WebGL</a>
+        <a class="ak-underline" href="#cat-buttons">UI</a>
         <a class="ak-underline" href="/demo/library.html">Library</a>
         <a class="ak-underline" href="/demo/docs.html">Docs</a>
       </div>
       <button class="eq-btn" data-menu-open>Menu</button>
     </nav>
 
-    <!-- 3. Curtain menu -->
-    <div class="menu-overlay" data-menu>
+    <!-- Curtain menu -->
+    <div class="menu-overlay" data-menu data-solo="menuOverlay">
       <div class="menu-overlay-bar" data-menu-chrome>
         <span class="brand">ANIM·KIT</span>
         <button class="eq-btn" data-menu-close>Close</button>
       </div>
       <div class="menu-links">
-        <div class="menu-link"><a href="#text">Text</a></div>
-        <div class="menu-link"><a href="#hscroll">Scroll</a></div>
-        <div class="menu-link"><a href="#loop">Loops</a></div>
-        <div class="menu-link"><a href="#ui">UI</a></div>
+        <div class="menu-link"><a href="#index">Index</a></div>
+        <div class="menu-link"><a href="#cat-text">Text</a></div>
+        <div class="menu-link"><a href="#cat-scroll">Scroll</a></div>
+        <div class="menu-link"><a href="#cat-webgl">WebGL</a></div>
         <div class="menu-link"><a href="/demo/library.html">Library</a></div>
         <div class="menu-link"><a href="/demo/docs.html">Docs</a></div>
       </div>
     </div>
 
     <!-- cursor follower target -->
-    <div class="cursor-tag" data-cursor>▶ Play Showreel</div>
+    <div class="cursor-tag" data-cursor data-solo="cursorFollower">▶ Play Showreel</div>
 
     <!-- copy-prompt dock — prompts served by GET /api/prompts -->
-    <button class="prompt-dock__toggle" id="prompt-toggle" aria-expanded="false" aria-controls="prompt-dock">
+    <button class="prompt-dock__toggle" id="prompt-toggle" aria-expanded="false" aria-controls="prompt-dock" data-solo="">
       ⧉ prompts <span id="prompt-count"></span>
     </button>
-    <div class="prompt-dock" id="prompt-dock" hidden>
+    <div class="prompt-dock" id="prompt-dock" hidden data-solo="">
       <div class="prompt-dock__head">
         <strong>Copy an implementation prompt</strong>
         <button class="copy-prompt" type="button" data-copy-all>copy all</button>
@@ -774,509 +1279,749 @@
       <ul class="prompt-dock__list" id="prompt-list"></ul>
     </div>
 
+    <!-- Effect window — isolated live demo (iframe, solo mode) + sidebar -->
+    <div class="fx-window" id="fx-window" hidden role="dialog" aria-modal="true" aria-labelledby="fxw-id" data-solo="" data-lenis-prevent>
+      <div class="fx-window__scrim" data-fxw-close></div>
+      <div class="fx-window__panel">
+        <div class="fx-window__bar">
+          <span class="brand">ANIM·KIT</span>
+          <span class="fxw-crumb" id="fxw-crumb"></span>
+          <button class="fxw-btn" type="button" data-fxw-prev aria-label="Previous effect">←</button>
+          <button class="fxw-btn" type="button" data-fxw-next aria-label="Next effect">→</button>
+          <button class="fxw-btn" type="button" data-fxw-replay>↻ replay</button>
+          <a class="fxw-btn" id="fxw-tab" href="#index" target="_blank" rel="noopener">new tab ↗</a>
+          <button class="fxw-btn" type="button" data-fxw-close aria-label="Close effect window">✕</button>
+        </div>
+        <div class="fx-window__body">
+          <div class="fx-window__stage">
+            <div class="fxw-loading">loading demo…</div>
+            <iframe id="fxw-frame" title="Effect demo"></iframe>
+          </div>
+          <aside class="fx-window__side" id="fxw-side"></aside>
+        </div>
+      </div>
+    </div>
+
+    <!-- Category side rail (built from the sections by demo.js) — mobile: a drawer -->
+    <button class="side-toggle" id="side-toggle" type="button" aria-expanded="false" aria-controls="side" data-solo="">
+      ☰ effects
+    </button>
+    <div class="side-scrim" id="side-scrim" hidden data-solo=""></div>
+
+    <div class="shell">
+    <aside class="side" id="side" aria-label="Effects by category" data-solo="" data-lenis-prevent>
+      <label class="side__search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+        <input type="search" id="side-search" placeholder="Search effects…" autocomplete="off" spellcheck="false" />
+        <kbd>/</kbd>
+      </label>
+      <!-- a div, not <nav>: the page-level `nav {}` rule styles the top bar -->
+      <div class="side__nav" id="side-nav" role="navigation" aria-label="Effects"></div>
+      <p class="side__empty" id="side-empty" hidden>No effect matches.</p>
+    </aside>
+
     <main>
       <!-- HERO -->
-      <section>
-        <div class="block" style="padding-top: 180px">
-          <p class="label" data-effect="lineReveal">lineReveal — mode: immediate</p>
-          <p class="label" data-effect="smoothScroll preloader navHide menuOverlay">
-            page chrome — smoothScroll · preloader · navHide · menuOverlay
-          </p>
+      <section id="top" data-solo="">
+        <div class="block" style="padding-top: 180px; padding-bottom: 80px">
+          <p class="label" id="hero-stat">anim-kit — the effect library</p>
           <h1 data-hero-text>Animations,<br />extracted and<br />made reusable.</h1>
-
-          <p class="label" data-effect="cursorFollower" style="margin-top: 40px">
-            cursorFollower — spring follower over the showreel zone
+          <p class="lede" style="margin-top: 40px">
+            Every effect below runs live, filed under its category. Hit
+            <strong>open ↗</strong> on any of them for its own window — the effect alone,
+            with its copy prompt and the JS to drop into your project beside it.
           </p>
-          <div class="showreel-zone" data-showreel>
-            <span>Hover me</span>
-          </div>
-
-          <p class="label" data-effect="underlineLink">underlineLink — sweep underline on hover</p>
-          <div class="btn-row">
-            <button class="ak-liquid" data-liquid>
-              <svg class="ak-liquid__wave" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <path d="M0,30 Q50,-5 100,30 L100,100 L0,100 Z" />
-              </svg>
-              <span class="ak-liquid__label">Lets Talk →</span>
-            </button>
-
-            <button class="ak-liquid" data-liquid data-dir="down">
-              <svg class="ak-liquid__wave" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <path d="M0,0 L100,0 L100,70 Q50,105 0,70 Z" />
-              </svg>
-              <span class="ak-liquid__label">Fills downward</span>
-            </button>
-
-            <a class="ak-underline" href="#ui">Underline sweep</a>
-          </div>
-
-          <p class="label" data-effect="inkWipe" style="margin-top: 40px">
-            inkWipe — brush page transition: cover → swap → unveil, one continuous stroke
-          </p>
-          <div class="btn-row" style="margin-top: 12px">
-            <button class="eq-btn" type="button" data-wipe-run>Run page transition</button>
-            <strong class="wipe-swap" data-wipe-swap>Page A</strong>
-          </div>
         </div>
       </section>
 
-      <!-- LOGO REVEAL -->
-      <section>
-        <div class="block" style="padding-top: 0">
-          <svg data-logo viewBox="0 0 400 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: min(400px, 80vw)">
-            <path class="svg-anim-path" d="M4 76V4h30c14 0 24 3 30 9 6 6 9 15 9 27s-3 21-9 27c-6 6-16 9-30 9H4Zm24-20h6c6 0 10-2 12-6 2-4 3-9 3-15s-1-11-3-15c-2-4-6-6-12-6h-6v42Z" fill="currentColor"/>
-            <path class="svg-anim-path" d="M92 76V4h24v72H92Z" fill="currentColor"/>
-            <path class="svg-anim-path" d="M136 76V4h24l30 44V4h24v72h-24l-30-44v44h-24Z" fill="currentColor"/>
-            <path class="svg-anim-path" d="M262 76l-40-72h26l26 48 26-48h26l-40 72h-24Z" fill="currentColor"/>
-          </svg>
-          <p class="label" data-effect="logoReveal" style="margin-top: 24px">logoReveal — staggered SVG paths</p>
+      <!-- INDEX — built from the category sections below by demo.js -->
+      <section id="index" data-solo="">
+        <div class="block" style="padding-top: 0; padding-bottom: 0">
+          <p class="label">Index — every category, every effect</p>
+          <div class="cat-chips" id="cat-chips" role="toolbar" aria-label="Filter the index by category"></div>
+          <div class="cat-index" id="cat-index"></div>
         </div>
       </section>
 
-      <!-- HERO SHRINK -->
-      <section>
-        <div class="block" style="padding-top: 0">
-          <p class="label" data-effect="heroShrink">heroShrink — media scales down as it scrolls away</p>
-          <div class="hero-media" data-hero-media>
-            <img alt="" src="https://picsum.photos/seed/shrink/1600/900" />
-          </div>
-        </div>
-      </section>
-
-      <!-- MASK REVEAL HEADING -->
-      <section id="text">
-        <div class="block">
-          <p class="label" data-effect="maskReveal revealRule">maskReveal + revealRule</p>
-          <h2>
-            <span class="ak-mask"><span class="ak-mask__inner" data-mask>Text that</span></span>
-            <span class="ak-mask"><span class="ak-mask__inner" data-mask>rises into view.</span></span>
-          </h2>
+      <!-- ============================== 01 CORE ============================== -->
+      <section class="cat" id="cat-core" data-cat="core" data-cat-name="Core &amp; setup">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>Core &amp; setup</span></span></h2>
+          <p class="cat-blurb">Foundation pieces every page needs before the effects run.</p>
           <div class="rule" data-rule></div>
+        </header>
 
-          <p class="label" data-effect="counter" style="margin-bottom: 16px">counter — 0→240, on-scroll, padded, scroll progress</p>
-          <div class="stats" style="margin-top: 0">
-            <div>
-              <div class="n" data-count>0</div>
-              <div class="cap">counter() — 0 → 240</div>
-            </div>
-            <div>
-              <div class="n" data-count-scroll>0</div>
-              <div class="cap">counter() onScroll</div>
-            </div>
-            <div>
-              <div class="n" data-count-pad>0</div>
-              <div class="cap">counter() padded</div>
-            </div>
-            <div>
-              <div class="n" data-count-progress>0%</div>
-              <div class="cap">counter() scroll progress</div>
+        <article class="fx" id="fx-smoothScroll" data-fx="smoothScroll">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="smoothScroll">smoothScroll — Lenis inertia, kept in lock-step with ScrollTrigger</p></div>
+            <p class="lede" style="margin-top: 0">
+              Every scroll on this page runs through Lenis at lerp 0.08 — the floaty glide
+              is the scroller, and every scroll-driven effect below reads from it.
+            </p>
+            <div class="btn-row">
+              <button class="eq-btn" type="button" data-scroll-to="#cat-webgl">scroller.scrollTo(…) →</button>
             </div>
           </div>
-        </div>
+        </article>
       </section>
 
-      <!-- LINE REVEAL (scroll) -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="lineReveal">lineReveal — mode: scroll (reverses on leave)</p>
-          <p class="lede" data-lines>
-            Every line of this paragraph is split into an overflow-hidden mask and
-            slid up from below with a 0.1s stagger on a power4.out curve. Scroll
-            away and it reverses, exactly like the original. It works on long
-            copy, short copy, and headings with <br />hard breaks in them.
-          </p>
-        </div>
-      </section>
+      <!-- ============================== 02 TEXT ============================== -->
+      <section class="cat" id="cat-text" data-cat="text" data-cat-name="Text animations">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>Text animations</span></span></h2>
+          <p class="cat-blurb">Typography reveals — lines, characters, decoding, rolling words, numbers, layout transfers.</p>
+          <div class="rule" data-rule></div>
+        </header>
 
-      <!-- TEXT EXTRAS: scramble + rolling words + per-char reveal -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="scrambleText rollText">scrambleText — decode reveal · rollText — rolling words · lineReveal split:"chars"</p>
-          <p class="lede" data-scramble>
-            Characters churn through the alphabet before they land on the final line.
-          </p>
-          <p class="lede" style="margin-top: 20px; display: flex; gap: 0.35em; align-items: baseline; flex-wrap: wrap;">
-            We build
-            <span class="ak-roll" data-roll>
-              <span>brands</span><span>websites</span><span>motion</span>
-            </span>
-          </p>
-          <h3 data-chars-head style="margin-top: 28px">Per-character masked rise.</h3>
-        </div>
-      </section>
-
-      <!-- FLIP WORD TRANSFER: a column fans out into a row -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="flipWords">flipWords — words glide between two layouts (FLIP, scroll-scrubbed)</p>
-          <div class="flip-stage">
-            <div data-flip-from>
-              <span data-flip-word>Make</span>
-              <span data-flip-word>it</span>
-              <span data-flip-word>move.</span>
-            </div>
-            <div data-flip-to aria-hidden="true"></div>
+        <article class="fx" id="fx-lineReveal" data-fx="lineReveal">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="lineReveal">lineReveal — masked lines on scroll (reverses on leave) · split:"chars" per-character rise</p></div>
+            <p class="lede" data-lines>
+              Every line of this paragraph is split into an overflow-hidden mask and
+              slid up from below with a 0.1s stagger on a power4.out curve. Scroll
+              away and it reverses, exactly like the original. It works on long
+              copy, short copy, and headings with <br />hard breaks in them.
+            </p>
+            <h3 data-chars-head style="margin-top: 28px">Per-character masked rise.</h3>
           </div>
-        </div>
-      </section>
+        </article>
 
-      <!-- MARQUEE -->
-      <section id="loop">
-        <div class="block">
-          <p class="label" data-effect="marquee">marquee — two rows, opposite directions, 40px/s</p>
-        </div>
-        <div class="ak-marquee" style="padding-bottom: 8px">
-          <div class="ak-marquee__viewport">
-            <div class="ak-marquee__track logo-row" data-marquee-track data-dir="left">
-              <span class="logo-chip">Prink</span><span class="logo-chip">Cars Daily</span>
-              <span class="logo-chip">Un:fltrd</span><span class="logo-chip">Balance Story</span>
-              <span class="logo-chip">Zerodha</span><span class="logo-chip">House of X</span>
-              <span class="logo-chip">Superyou</span><span class="logo-chip">Northwind</span>
-            </div>
+        <article class="fx" id="fx-maskReveal" data-fx="maskReveal">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="maskReveal">maskReveal — inline overflow-hidden heading reveal</p></div>
+            <h2>
+              <span class="ak-mask"><span class="ak-mask__inner" data-mask>Text that</span></span>
+              <span class="ak-mask"><span class="ak-mask__inner" data-mask>rises into view.</span></span>
+            </h2>
           </div>
-        </div>
-        <div class="ak-marquee">
-          <div class="ak-marquee__viewport">
-            <div class="ak-marquee__track logo-row" data-marquee-track data-dir="right">
-              <span class="logo-chip">Strategy</span><span class="logo-chip">Identity</span>
-              <span class="logo-chip">Packaging</span><span class="logo-chip">Motion</span>
-              <span class="logo-chip">Web</span><span class="logo-chip">Art Direction</span>
-              <span class="logo-chip">Campaigns</span><span class="logo-chip">Editorial</span>
-            </div>
+        </article>
+
+        <article class="fx fx--bleed fx-scatter" id="fx-scatterText" data-fx="scatterText">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="scatterText">scatterText — pinned band with per-char settle</p></div>
           </div>
-        </div>
-      </section>
-
-      <!-- HORIZONTAL SCROLL -->
-      <section id="hscroll">
-        <div class="block" style="padding-bottom: 48px">
-          <p class="label" data-effect="horizontalScroll">horizontalScroll — pinned track + containerAnimation parallax</p>
-        </div>
-        <div class="h-section" data-hsection>
-          <div class="h-track" data-htrack>
-            <div class="h-panel">
-              <div class="frame" style="background: linear-gradient(135deg,#112639,#1f5f8b)">
-                <img alt="" src="https://picsum.photos/seed/dzinr1/1200/900" data-speed-img />
-                <span>01 — Prink</span>
-              </div>
-            </div>
-            <div class="h-panel">
-              <div class="frame" style="background: linear-gradient(135deg,#EE6813,#F87C47)">
-                <img alt="" src="https://picsum.photos/seed/dzinr2/1200/900" data-speed-img />
-                <span>02 — Cars Daily</span>
-              </div>
-            </div>
-            <div class="h-panel">
-              <div class="frame" style="background: linear-gradient(135deg,#570B20,#a03050)">
-                <img alt="" src="https://picsum.photos/seed/dzinr3/1200/900" data-speed-img />
-                <span>03 — Un:fltrd</span>
-              </div>
-            </div>
-            <div class="h-panel">
-              <div class="frame" style="background: linear-gradient(135deg,#F87C47,#FBC531)">
-                <img alt="" src="https://picsum.photos/seed/dzinr4/1200/900" data-speed-img />
-                <span>04 — Balance Story</span>
-              </div>
-            </div>
+          <div class="s-pin" data-scatter-pin>
+            <p class="s-line" data-scatter>So, are you ready to Stand out?</p>
           </div>
-        </div>
-      </section>
+        </article>
 
-      <!-- PARALLAX -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="parallax">parallax — data-speed</p>
-          <div class="pgrid" data-parallax>
-            <figure><img data-speed="-0.5" alt="" src="https://picsum.photos/seed/px1/800/600" /></figure>
-            <figure><img data-speed="0.8" alt="" src="https://picsum.photos/seed/px2/800/600" /></figure>
-            <figure><img data-speed="-0.3" alt="" src="https://picsum.photos/seed/px3/800/600" /></figure>
+        <article class="fx" id="fx-scrambleText" data-fx="scrambleText">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="scrambleText">scrambleText — decode reveal, per character</p></div>
+            <p class="lede" data-scramble>
+              Characters churn through the alphabet before they land on the final line.
+            </p>
           </div>
-        </div>
-      </section>
+        </article>
 
-      <!-- ENTER REVEALS: unfold + clip wipe + media settle -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="unfoldReveal clipWipe mediaSettle">unfoldReveal + clipWipe + mediaSettle — enter reveals, reverse on leave-back · replay on re-enter</p>
-          <p class="lede" data-unfold style="background: rgba(255, 255, 255, 0.05); padding: 18px; margin-bottom: 12px">
-            Grows open from the top edge — scaleY from 0, staggered with its sibling below.
-          </p>
-          <p class="lede" data-unfold style="background: rgba(255, 255, 255, 0.05); padding: 18px; margin-bottom: 12px">
-            Second block unfolds too — one trigger, one staggered tween.
-          </p>
-          <h3 data-unfold-x style="margin-bottom: 24px">Unfolds horizontally from the left.</h3>
-          <div class="pgrid">
-            <figure data-clip-left>
-              <img data-settle alt="" src="https://picsum.photos/seed/settle1/800/600" />
-            </figure>
-            <figure data-clip-frame>
-              <img data-settle alt="" src="https://picsum.photos/seed/settle2/800/600" />
-            </figure>
-            <figure data-clip-scrub>
-              <img data-settle-scrub alt="" src="https://picsum.photos/seed/settle3/800/600" />
-            </figure>
-            <figure data-clip-corner>
-              <img alt="" src="https://picsum.photos/seed/settle4/800/600" />
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      <!-- STACKED CARDS -->
-      <section>
-        <div class="block" style="padding-bottom: 48px">
-          <p class="label" data-effect="stackedCards">stackedCards — pinned deck with cascading stagger</p>
-          <h2>
-            <span class="ak-mask"><span class="ak-mask__inner" data-mask>Services.</span></span>
-          </h2>
-        </div>
-        <div class="stack-wrap" data-stack-wrap>
-          <div class="stack-viewport" data-stack-viewport>
-            <div class="stack-cards">
-              <a class="ak-card" href="#">
-                <span class="num">01</span>
-                <div><h3>Branding</h3><p>Identity systems built to last across every surface.</p></div>
-              </a>
-              <a class="ak-card" href="#">
-                <span class="num">02</span>
-                <div><h3>Strategy</h3><p>Positioning that makes the choice obvious.</p></div>
-              </a>
-              <a class="ak-card" href="#">
-                <span class="num">03</span>
-                <div><h3>Motion</h3><p>Interfaces that move with intent.</p></div>
-              </a>
-              <a class="ak-card" href="#">
-                <span class="num">04</span>
-                <div><h3>Packaging</h3><p>Shelf presence that earns the second look.</p></div>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- STACKED CARDS PINNED — the sibling-viewport variant -->
-      <section>
-        <div class="block" style="padding-bottom: 48px">
-          <p class="label" data-effect="stackedCardsPinned">
-            stackedCardsPinned — sibling viewport, pinned with pinSpacing:false
-          </p>
-          <h2>
-            <span class="ak-mask"><span class="ak-mask__inner" data-mask>Also pinned.</span></span>
-          </h2>
-        </div>
-        <div style="position: relative">
-          <!-- tall wrapper = the scroll trigger; the viewport is a SIBLING, not a child -->
-          <div class="stack-wrap" data-stack-wrap-pinned style="height: 300vh"></div>
-          <div
-            class="stack-viewport"
-            data-stack-viewport-pinned
-            style="position: absolute; top: 0; left: 0; width: 100%; z-index: 2"
-          >
-            <div class="stack-cards">
-              <a class="ak-card" href="#">
-                <span class="num">01</span>
-                <div><h3>Art direction</h3><p>Sticky where CSS can't reach — the viewport is a sibling.</p></div>
-              </a>
-              <a class="ak-card" href="#">
-                <span class="num">02</span>
-                <div><h3>Systems</h3><p>Pinned with pinSpacing:false over the wrapper's scroll length.</p></div>
-              </a>
-              <a class="ak-card" href="#">
-                <span class="num">03</span>
-                <div><h3>Build</h3><p>The same cascading stagger as stackedCards.</p></div>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SCATTER TEXT -->
-      <section id="scatter">
-        <div class="s-pin" data-scatter-pin>
-          <p class="label" data-effect="scatterText" style="position: absolute; top: 24px; left: 32px; margin: 0">scatterText — pinned band with per-char settle</p>
-          <p class="s-line" data-scatter>So, are you ready to Stand out?</p>
-        </div>
-      </section>
-
-      <!-- DRAG STRIP -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="dragStrip">dragStrip — infinite drag with rotation on pull</p>
-          <div class="drag-viewport">
-            <div class="drag-track" data-drag>
-              <div class="drag-card">Image 01</div>
-              <div class="drag-card">Image 02</div>
-              <div class="drag-card">Image 03</div>
-              <div class="drag-card">Image 04</div>
-              <div class="drag-card">Image 05</div>
-              <div class="drag-card">Image 06</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- UI: equaliser + theme -->
-      <section id="ui">
-        <div class="block">
-          <p class="label" data-effect="audioBars themeReveal liquidButton">audioBars + themeReveal + liquidButton</p>
-          <h2>
-            <span class="ak-mask"><span class="ak-mask__inner" data-mask>Micro</span></span>
-            <span class="ak-mask"><span class="ak-mask__inner" data-mask>interactions.</span></span>
-          </h2>
-
-          <div class="btn-row">
-            <button class="eq-btn" data-eq-toggle aria-pressed="false">
-              <span class="ak-eq" data-eq>
-                <i></i><i></i><i></i><i></i><i></i>
+        <article class="fx" id="fx-rollText" data-fx="rollText">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="rollText">rollText — rolling word rotator, seamless loop</p></div>
+            <p class="lede" style="display: flex; gap: 0.35em; align-items: baseline; flex-wrap: wrap;">
+              We build
+              <span class="ak-roll" data-roll>
+                <span>brands</span><span>websites</span><span>motion</span>
               </span>
-              <span data-eq-label>Play</span>
-            </button>
-
-            <button class="eq-btn" data-theme>Toggle theme</button>
-
-            <button class="ak-liquid" data-liquid data-dir="up">
-              <svg class="ak-liquid__wave" viewBox="0 0 100 100" preserveAspectRatio="none">
-                <path d="M0,30 Q50,-5 100,30 L100,100 L0,100 Z" />
-              </svg>
-              <span class="ak-liquid__label">Get started</span>
-            </button>
+            </p>
           </div>
+        </article>
 
-          <div class="btn-row" style="margin-top: 48px">
-            <button class="eq-btn" data-menu-open-2>Open curtain menu</button>
+        <article class="fx" id="fx-reelText" data-fx="reelText">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="reelText">reelText — per-character odometer roll, a scroll-triggered slot-machine decode</p></div>
+            <p data-reel>Every character rolls into place.</p>
           </div>
+        </article>
 
-          <p class="label" data-effect="magnetic" style="margin-top: 48px">magnetic — buttons pull toward the pointer, elastic snap back</p>
-          <div class="btn-row">
-            <button class="eq-btn" data-magnet>Book a call</button>
-            <button class="eq-btn" data-magnet>Say hello</button>
+        <article class="fx" id="fx-counter" data-fx="counter">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="counter">counter — 0→240, on-scroll, padded, scroll progress</p></div>
+            <div class="stats">
+              <div>
+                <div class="n" data-count>0</div>
+                <div class="cap">counter() — 0 → 240</div>
+              </div>
+              <div>
+                <div class="n" data-count-scroll>0</div>
+                <div class="cap">counter() onScroll</div>
+              </div>
+              <div>
+                <div class="n" data-count-pad>0</div>
+                <div class="cap">counter() padded</div>
+              </div>
+              <div>
+                <div class="n" data-count-progress>0%</div>
+                <div class="cap">counter() scroll progress</div>
+              </div>
+            </div>
           </div>
-        </div>
+        </article>
+
+        <article class="fx" id="fx-flipWords" data-fx="flipWords">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="flipWords">flipWords — words glide between two layouts (FLIP, scroll-scrubbed)</p></div>
+            <div class="flip-stage">
+              <div data-flip-from>
+                <span data-flip-word>Make</span>
+                <span data-flip-word>it</span>
+                <span data-flip-word>move.</span>
+              </div>
+              <div data-flip-to aria-hidden="true"></div>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <!-- REEL TEXT -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="reelText">reelText — per-character odometer roll, a scroll-triggered slot-machine decode</p>
-          <p data-reel>Every character rolls into place.</p>
-        </div>
+      <!-- ============================== 03 SCROLL ============================== -->
+      <section class="cat" id="cat-scroll" data-cat="scroll" data-cat-name="Scroll &amp; media">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>Scroll &amp; media</span></span></h2>
+          <p class="cat-blurb">Scroll-driven storytelling: galleries, parallax, pinned media.</p>
+          <div class="rule" data-rule></div>
+        </header>
+
+        <article class="fx fx--bleed fx-hscroll" id="fx-horizontalScroll" data-fx="horizontalScroll">
+          <div class="fx-in" style="padding-bottom: 48px">
+            <div class="fx-head"><p class="label" data-effect="horizontalScroll">horizontalScroll — pinned track + containerAnimation parallax</p></div>
+          </div>
+          <div class="h-section" data-hsection>
+            <div class="h-track" data-htrack>
+              <div class="h-panel">
+                <div class="frame" style="background: linear-gradient(135deg,#112639,#1f5f8b)">
+                  <img alt="" src="https://picsum.photos/seed/dzinr1/1200/900" data-speed-img />
+                  <span>01 — Prink</span>
+                </div>
+              </div>
+              <div class="h-panel">
+                <div class="frame" style="background: linear-gradient(135deg,#EE6813,#F87C47)">
+                  <img alt="" src="https://picsum.photos/seed/dzinr2/1200/900" data-speed-img />
+                  <span>02 — Cars Daily</span>
+                </div>
+              </div>
+              <div class="h-panel">
+                <div class="frame" style="background: linear-gradient(135deg,#570B20,#a03050)">
+                  <img alt="" src="https://picsum.photos/seed/dzinr3/1200/900" data-speed-img />
+                  <span>03 — Un:fltrd</span>
+                </div>
+              </div>
+              <div class="h-panel">
+                <div class="frame" style="background: linear-gradient(135deg,#F87C47,#FBC531)">
+                  <img alt="" src="https://picsum.photos/seed/dzinr4/1200/900" data-speed-img />
+                  <span>04 — Balance Story</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-stackedCards" data-fx="stackedCards">
+          <div class="fx-in" style="padding-bottom: 48px">
+            <div class="fx-head"><p class="label" data-effect="stackedCards">stackedCards — pinned deck with cascading stagger</p></div>
+          </div>
+          <div class="stack-wrap" data-stack-wrap>
+            <div class="stack-viewport" data-stack-viewport>
+              <div class="stack-cards">
+                <a class="ak-card" href="#">
+                  <span class="num">01</span>
+                  <div><h3>Branding</h3><p>Identity systems built to last across every surface.</p></div>
+                </a>
+                <a class="ak-card" href="#">
+                  <span class="num">02</span>
+                  <div><h3>Strategy</h3><p>Positioning that makes the choice obvious.</p></div>
+                </a>
+                <a class="ak-card" href="#">
+                  <span class="num">03</span>
+                  <div><h3>Motion</h3><p>Interfaces that move with intent.</p></div>
+                </a>
+                <a class="ak-card" href="#">
+                  <span class="num">04</span>
+                  <div><h3>Packaging</h3><p>Shelf presence that earns the second look.</p></div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-stackedCardsPinned" data-fx="stackedCardsPinned">
+          <div class="fx-in" style="padding-bottom: 48px">
+            <div class="fx-head"><p class="label" data-effect="stackedCardsPinned">stackedCardsPinned — sibling viewport, pinned with pinSpacing:false</p></div>
+          </div>
+          <div style="position: relative">
+            <!-- tall wrapper = the scroll trigger; the viewport is a SIBLING, not a child -->
+            <div class="stack-wrap" data-stack-wrap-pinned style="height: 300vh"></div>
+            <div
+              class="stack-viewport"
+              data-stack-viewport-pinned
+              style="position: absolute; top: 0; left: 0; width: 100%; z-index: 2"
+            >
+              <div class="stack-cards">
+                <a class="ak-card" href="#">
+                  <span class="num">01</span>
+                  <div><h3>Art direction</h3><p>Sticky where CSS can't reach — the viewport is a sibling.</p></div>
+                </a>
+                <a class="ak-card" href="#">
+                  <span class="num">02</span>
+                  <div><h3>Systems</h3><p>Pinned with pinSpacing:false over the wrapper's scroll length.</p></div>
+                </a>
+                <a class="ak-card" href="#">
+                  <span class="num">03</span>
+                  <div><h3>Build</h3><p>The same cascading stagger as stackedCards.</p></div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-parallax" data-fx="parallax">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="parallax">parallax — data-speed per element</p></div>
+            <div class="pgrid" data-parallax>
+              <figure><img data-speed="-0.5" alt="" src="https://picsum.photos/seed/px1/800/600" /></figure>
+              <figure><img data-speed="0.8" alt="" src="https://picsum.photos/seed/px2/800/600" /></figure>
+              <figure><img data-speed="-0.3" alt="" src="https://picsum.photos/seed/px3/800/600" /></figure>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-heroShrink" data-fx="heroShrink">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="heroShrink">heroShrink — media scales down as it scrolls away</p></div>
+            <div class="hero-media" data-hero-media>
+              <img alt="" src="https://picsum.photos/seed/shrink/1600/900" />
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-mediaSettle" data-fx="mediaSettle">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="mediaSettle">mediaSettle — arrives oversized, settles to size · third image scrubbed</p></div>
+            <div class="pgrid">
+              <figure><img data-settle alt="" src="https://picsum.photos/seed/settle1/800/600" /></figure>
+              <figure><img data-settle alt="" src="https://picsum.photos/seed/settle2/800/600" /></figure>
+              <figure><img data-settle-scrub alt="" src="https://picsum.photos/seed/settle3/800/600" /></figure>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-revealRule" data-fx="revealRule">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="revealRule">revealRule — rule lines draw to full width</p></div>
+            <div class="spec-rows">
+              <div class="spec-row"><span>Identity</span><span>2019 — ongoing</span></div>
+              <div class="rule" data-rule></div>
+              <div class="spec-row"><span>Motion system</span><span>38 effects</span></div>
+              <div class="rule" data-rule></div>
+              <div class="spec-row"><span>Runtime</span><span>GSAP + Lenis</span></div>
+              <div class="rule" data-rule></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-unfoldReveal" data-fx="unfoldReveal">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="unfoldReveal">unfoldReveal — blocks scale open from an edge · reverse on leave-back, replay on re-enter</p></div>
+            <p class="lede" data-unfold style="background: rgba(255, 255, 255, 0.05); padding: 18px; margin-bottom: 12px">
+              Grows open from the top edge — scaleY from 0, staggered with its sibling below.
+            </p>
+            <p class="lede" data-unfold style="background: rgba(255, 255, 255, 0.05); padding: 18px; margin-bottom: 12px">
+              Second block unfolds too — one trigger, one staggered tween.
+            </p>
+            <h3 data-unfold-x>Unfolds horizontally from the left.</h3>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-clipWipe" data-fx="clipWipe">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="clipWipe">clipWipe — from the left · out of a frame · scroll-scrubbed · from a corner</p></div>
+            <div class="pgrid">
+              <figure data-clip-left><img alt="" src="https://picsum.photos/seed/clip1/800/600" /></figure>
+              <figure data-clip-frame><img alt="" src="https://picsum.photos/seed/clip2/800/600" /></figure>
+              <figure data-clip-scrub><img alt="" src="https://picsum.photos/seed/clip3/800/600" /></figure>
+              <figure data-clip-corner><img alt="" src="https://picsum.photos/seed/settle4/800/600" /></figure>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <!-- DRAG RAIL (bounded inertia) + GL overlay -->
-      <section>
-        <div class="block" style="padding-bottom: 48px">
-          <p class="label" data-effect="dragRail glRail">dragRail — bounded drag rail: inertia throw, tanh rubber-band ends, wheel input · glRail — the same physics drawn as a WebGL overlay: cards bent around a cylinder, perspective grid floor (three.js)</p>
-        </div>
-        <div class="rail-screen">
-          <div class="rail-track" data-rail>
-            <article class="rail-card">
+      <!-- ============================== 04 WEBGL ============================== -->
+      <section class="cat" id="cat-webgl" data-cat="webgl" data-cat-name="WebGL">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>WebGL</span></span></h2>
+          <p class="cat-blurb">GPU media — shader cards, kinetic type and reveal scenes drawn with three.js, straight over your content.</p>
+          <div class="rule" data-rule></div>
+        </header>
+
+        <article class="fx" id="fx-webglMedia" data-fx="webglMedia">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="webglMedia">webglMedia — three.js shader cards: SDF corners, hover dent + chroma split</p></div>
+            <div class="gl-grid">
+              <figure class="gl-cell">
+                <div class="gl-card" data-gl><img alt="" src="assets/card-02.webp" /></div>
+                <figcaption class="gl-cap">hover — the picture dents inward, channels split</figcaption>
+              </figure>
+              <figure class="gl-cell">
+                <div class="gl-card" data-gl><img alt="" src="assets/card-04.webp" /></div>
+                <figcaption class="gl-cap">any aspect — the cover-crop runs in-shader</figcaption>
+              </figure>
+              <figure class="gl-cell">
+                <div class="gl-card" data-gl><img alt="" src="assets/card-07.webp" /></div>
+                <figcaption class="gl-cap">no WebGL — the plain &lt;img&gt; stays, nothing logs</figcaption>
+              </figure>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-glRail" data-fx="glRail">
+          <div class="fx-in" style="padding-bottom: 32px">
+            <div class="fx-head"><p class="label" data-effect="glRail">glRail — dragRail's physics drawn as a WebGL overlay: cards bent around a cylinder over a perspective grid floor</p></div>
+          </div>
+          <div class="rail-screen">
+            <div class="rail-track" data-rail>
+              <article class="rail-card">
+                <img alt="" src="assets/card-01.jpg" draggable="false" />
+                <p class="rail-card__meta"><span>Night Atlas</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-02.webp" draggable="false" />
+                <p class="rail-card__meta"><span>Signal Bloom</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-03.jpg" draggable="false" />
+                <p class="rail-card__meta"><span>Drift Season</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-04.webp" draggable="false" />
+                <p class="rail-card__meta"><span>Paper Comet</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-05.webp" draggable="false" />
+                <p class="rail-card__meta"><span>Second Horizon</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-06.jpg" draggable="false" />
+                <p class="rail-card__meta"><span>Velvet Static</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-07.webp" draggable="false" />
+                <p class="rail-card__meta"><span>North Archive</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-08.webp" draggable="false" />
+                <p class="rail-card__meta"><span>Quiet Machine</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
+              </article>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-coverflowWheel" data-fx="coverflowWheel">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="coverflowWheel">coverflowWheel — arc-bent card wheel: drag to scrub, release snaps, idle keeps it turning</p></div>
+            <div class="cover-deck" data-cover>
               <img alt="" src="assets/card-01.jpg" draggable="false" />
-              <p class="rail-card__meta"><span>Night Atlas</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
-            </article>
-            <article class="rail-card">
               <img alt="" src="assets/card-02.webp" draggable="false" />
-              <p class="rail-card__meta"><span>Signal Bloom</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
-            </article>
-            <article class="rail-card">
               <img alt="" src="assets/card-03.jpg" draggable="false" />
-              <p class="rail-card__meta"><span>Drift Season</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
-            </article>
-            <article class="rail-card">
               <img alt="" src="assets/card-04.webp" draggable="false" />
-              <p class="rail-card__meta"><span>Paper Comet</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
-            </article>
-            <article class="rail-card">
               <img alt="" src="assets/card-05.webp" draggable="false" />
-              <p class="rail-card__meta"><span>Second Horizon</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
-            </article>
-            <article class="rail-card">
               <img alt="" src="assets/card-06.jpg" draggable="false" />
-              <p class="rail-card__meta"><span>Velvet Static</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
-            </article>
-            <article class="rail-card">
-              <img alt="" src="assets/card-07.webp" draggable="false" />
-              <p class="rail-card__meta"><span>North Archive</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
-            </article>
-            <article class="rail-card">
-              <img alt="" src="assets/card-08.webp" draggable="false" />
-              <p class="rail-card__meta"><span>Quiet Machine</span><span class="rail-card__arrow"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8" /></svg></span></p>
-            </article>
+            </div>
           </div>
-        </div>
-      </section>
+        </article>
 
-      <!-- WEBGL MEDIA (three.js) -->
-      <section id="webgl">
-        <div class="block">
-          <p class="label" data-effect="webglMedia">webglMedia — three.js shader cards: SDF corners, hover dent + chroma split (WebGL)</p>
-          <div class="gl-grid">
-            <figure class="gl-cell">
-              <div class="gl-card" data-gl><img alt="" src="assets/card-02.webp" /></div>
-              <figcaption class="gl-cap">hover — the picture dents inward, channels split</figcaption>
-            </figure>
-            <figure class="gl-cell">
-              <div class="gl-card" data-gl><img alt="" src="assets/card-04.webp" /></div>
-              <figcaption class="gl-cap">any aspect — the cover-crop runs in-shader</figcaption>
-            </figure>
-            <figure class="gl-cell">
-              <div class="gl-card" data-gl><img alt="" src="assets/card-07.webp" /></div>
-              <figcaption class="gl-cap">no WebGL — the plain &lt;img&gt; stays, nothing logs</figcaption>
+        <article class="fx" id="fx-tearReveal" data-fx="tearReveal">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="tearReveal">tearReveal — torn-edge sheet sweep: fbm shards + barrel bow, scrubbed by your scroll</p></div>
+            <div class="tear-stage" data-tear>
+              <h3>Half-torn is a place</h3>
+              <p>Scroll — the boundary follows you, forwards and back. Detached shards ride
+                 ahead of the front, a barrel warp bows the edge into an arriving curve.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-ditherReveal" data-fx="ditherReveal">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="ditherReveal">ditherReveal — the photo punches through its plate in a speckled ring</p></div>
+            <figure class="dither-shot" data-dither>
+              <img alt="" src="assets/card-08.webp" />
             </figure>
           </div>
-        </div>
-      </section>
+        </article>
 
-      <!-- TEAR + DITHER (three.js) -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="tearReveal">
-            tearReveal — torn-edge sheet sweep: fbm shards + barrel bow, scrubbed by your scroll (WebGL)
-          </p>
-          <div class="tear-stage" data-tear>
-            <h3>Half-torn is a place</h3>
-            <p>Scroll — the boundary follows you, forwards and back. Detached shards ride
-               ahead of the front, a barrel warp bows the edge into an arriving curve.</p>
+        <article class="fx fx--bleed" id="fx-wordmarkWave" data-fx="wordmarkWave">
+          <div class="fx-in" style="padding-bottom: 32px">
+            <div class="fx-head"><p class="label" data-effect="wordmarkWave">wordmarkWave — the headline itself simulates as liquid type, chromatic fringes while it deforms</p></div>
           </div>
-
-          <p class="label" data-effect="ditherReveal" style="margin-top: 48px">
-            ditherReveal — the photo punches through its plate in a speckled ring (WebGL)
-          </p>
-          <figure class="dither-shot" data-dither>
-            <img alt="" src="assets/card-08.webp" />
-          </figure>
-        </div>
-      </section>
-
-      <!-- COVERFLOW + WORDMARK (three.js) -->
-      <section>
-        <div class="block">
-          <p class="label" data-effect="coverflowWheel">
-            coverflowWheel — arc-bent card wheel: drag to scrub, release snaps to the nearest card,
-            idle keeps it turning (WebGL)
-          </p>
-          <div class="cover-deck" data-cover>
-            <img alt="" src="assets/card-01.jpg" draggable="false" />
-            <img alt="" src="assets/card-02.webp" draggable="false" />
-            <img alt="" src="assets/card-03.jpg" draggable="false" />
-            <img alt="" src="assets/card-04.webp" draggable="false" />
-            <img alt="" src="assets/card-05.webp" draggable="false" />
-            <img alt="" src="assets/card-06.jpg" draggable="false" />
+          <div class="wave-band">
+            <h2 class="wave-mark" data-wave>ANIMKIT</h2>
           </div>
-        </div>
+        </article>
       </section>
 
-      <section class="wave-band">
-        <div class="block">
-          <p class="label" data-effect="wordmarkWave">
-            wordmarkWave — the headline itself simulates as liquid type, chromatic fringes while it
-            deforms (WebGL)
-          </p>
-        </div>
-        <h2 class="wave-mark" data-wave>ANIMKIT</h2>
+      <!-- ============================== 05 LOOPS ============================== -->
+      <section class="cat" id="cat-loops" data-cat="loops" data-cat-name="Loops &amp; marquees">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>Loops &amp; marquees</span></span></h2>
+          <p class="cat-blurb">Continuous motion — tickers, infinite draggables, indicators.</p>
+          <div class="rule" data-rule></div>
+        </header>
+
+        <article class="fx fx--bleed" id="fx-marquee" data-fx="marquee">
+          <div class="fx-in" style="padding-bottom: 32px">
+            <div class="fx-head"><p class="label" data-effect="marquee">marquee — two rows, opposite directions, 40px/s</p></div>
+          </div>
+          <div class="ak-marquee" style="padding-bottom: 8px">
+            <div class="ak-marquee__viewport">
+              <div class="ak-marquee__track logo-row" data-marquee-track data-dir="left">
+                <span class="logo-chip">Prink</span><span class="logo-chip">Cars Daily</span>
+                <span class="logo-chip">Un:fltrd</span><span class="logo-chip">Balance Story</span>
+                <span class="logo-chip">Zerodha</span><span class="logo-chip">House of X</span>
+                <span class="logo-chip">Superyou</span><span class="logo-chip">Northwind</span>
+              </div>
+            </div>
+          </div>
+          <div class="ak-marquee">
+            <div class="ak-marquee__viewport">
+              <div class="ak-marquee__track logo-row" data-marquee-track data-dir="right">
+                <span class="logo-chip">Strategy</span><span class="logo-chip">Identity</span>
+                <span class="logo-chip">Packaging</span><span class="logo-chip">Motion</span>
+                <span class="logo-chip">Web</span><span class="logo-chip">Art Direction</span>
+                <span class="logo-chip">Campaigns</span><span class="logo-chip">Editorial</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-dragStrip" data-fx="dragStrip">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="dragStrip">dragStrip — infinite drag with rotation on pull</p></div>
+            <div class="drag-viewport">
+              <div class="drag-track" data-drag>
+                <div class="drag-card">Image 01</div>
+                <div class="drag-card">Image 02</div>
+                <div class="drag-card">Image 03</div>
+                <div class="drag-card">Image 04</div>
+                <div class="drag-card">Image 05</div>
+                <div class="drag-card">Image 06</div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-dragRail" data-fx="dragRail">
+          <div class="fx-in" style="padding-bottom: 32px">
+            <div class="fx-head"><p class="label" data-effect="dragRail">dragRail — bounded drag rail: inertia throw, tanh rubber-band ends, wheel input, tilt into motion</p></div>
+          </div>
+          <div class="rail-screen">
+            <div class="rail-track" data-rail-flat>
+              <article class="rail-card">
+                <img alt="" src="assets/card-03.jpg" draggable="false" />
+                <p class="rail-card__meta"><span>Drift Season</span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-05.webp" draggable="false" />
+                <p class="rail-card__meta"><span>Second Horizon</span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-06.jpg" draggable="false" />
+                <p class="rail-card__meta"><span>Velvet Static</span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-01.jpg" draggable="false" />
+                <p class="rail-card__meta"><span>Night Atlas</span></p>
+              </article>
+              <article class="rail-card">
+                <img alt="" src="assets/card-08.webp" draggable="false" />
+                <p class="rail-card__meta"><span>Quiet Machine</span></p>
+              </article>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-audioBars" data-fx="audioBars">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="audioBars">audioBars — equaliser visualiser, start / stop</p></div>
+            <div class="btn-row" style="margin-top: 0">
+              <button class="eq-btn" data-eq-toggle aria-pressed="false">
+                <span class="ak-eq" data-eq>
+                  <i></i><i></i><i></i><i></i><i></i>
+                </span>
+                <span data-eq-label>Play</span>
+              </button>
+            </div>
+          </div>
+        </article>
       </section>
 
-      <footer>anim-kit · effects by <a href="https://kalakritico.in" target="_blank">kalakritico.in</a></footer>
+      <!-- ============================== 06 BUTTONS ============================== -->
+      <section class="cat" id="cat-buttons" data-cat="buttons" data-cat-name="Buttons &amp; links">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>Buttons &amp; links</span></span></h2>
+          <p class="cat-blurb">Interactive affordances — hover fills, underlines, magnetic pulls.</p>
+          <div class="rule" data-rule></div>
+        </header>
+
+        <article class="fx" id="fx-liquidButton" data-fx="liquidButton">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="liquidButton">liquidButton — SVG wave floods the button on hover · up or down</p></div>
+            <div class="btn-row" style="margin-top: 0">
+              <button class="ak-liquid" data-liquid>
+                <svg class="ak-liquid__wave" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <path d="M0,30 Q50,-5 100,30 L100,100 L0,100 Z" />
+                </svg>
+                <span class="ak-liquid__label">Lets Talk →</span>
+              </button>
+
+              <button class="ak-liquid" data-liquid data-dir="down">
+                <svg class="ak-liquid__wave" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <path d="M0,0 L100,0 L100,70 Q50,105 0,70 Z" />
+                </svg>
+                <span class="ak-liquid__label">Fills downward</span>
+              </button>
+
+              <button class="ak-liquid" data-liquid data-dir="up">
+                <svg class="ak-liquid__wave" viewBox="0 0 100 100" preserveAspectRatio="none">
+                  <path d="M0,30 Q50,-5 100,30 L100,100 L0,100 Z" />
+                </svg>
+                <span class="ak-liquid__label">Get started</span>
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-underlineLink" data-fx="underlineLink">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="underlineLink">underlineLink — sweep underline on hover (the nav links use it too)</p></div>
+            <div class="btn-row" style="margin-top: 0; gap: 28px; font-size: 22px">
+              <a class="ak-underline" href="#index">Underline sweep</a>
+              <a class="ak-underline" href="#cat-text">Text effects</a>
+              <a class="ak-underline" href="#cat-webgl">WebGL effects</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-magnetic" data-fx="magnetic">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="magnetic">magnetic — buttons pull toward the pointer, elastic snap back</p></div>
+            <div class="btn-row" style="margin-top: 0">
+              <button class="eq-btn" data-magnet>Book a call</button>
+              <button class="eq-btn" data-magnet>Say hello</button>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============================== 07 NAV ============================== -->
+      <section class="cat" id="cat-nav" data-cat="nav" data-cat-name="Navigation &amp; overlays">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>Navigation &amp; overlays</span></span></h2>
+          <p class="cat-blurb">Page chrome: headers, menus, cursor.</p>
+          <div class="rule" data-rule></div>
+        </header>
+
+        <article class="fx" id="fx-navHide" data-fx="navHide">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="navHide">navHide — the top bar hides on scroll-down, returns on scroll-up</p></div>
+            <p class="fx-note">
+              The bar at the top of this page is the demo: it stays parked out of the hero's way
+              within 200px of the top, then slides away as you scroll down and returns the moment
+              you scroll back up.
+            </p>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-menuOverlay" data-fx="menuOverlay">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="menuOverlay">menuOverlay — clip-path curtain menu with staggered links</p></div>
+            <div class="btn-row" style="margin-top: 0">
+              <button class="eq-btn" data-menu-open-2>Open curtain menu</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-cursorFollower" data-fx="cursorFollower">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="cursorFollower">cursorFollower — spring follower over the showreel zone</p></div>
+            <div class="showreel-zone" data-showreel style="margin-top: 0">
+              <span>Hover me</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============================== 08 INTRO ============================== -->
+      <section class="cat" id="cat-intro" data-cat="intro" data-cat-name="Intros &amp; transitions">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>Intros &amp; transitions</span></span></h2>
+          <p class="cat-blurb">Entrance moments — loaders, theme wipes, page transitions.</p>
+          <div class="rule" data-rule></div>
+        </header>
+
+        <article class="fx" id="fx-preloader" data-fx="preloader">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="preloader">preloader — the ANIKIT counter intro this page opened with</p></div>
+            <p class="fx-note">
+              The wordmark fills bottom → top while the number counts to 100, then blows up
+              and the backdrop fades away.
+            </p>
+            <div class="btn-row">
+              <button class="eq-btn" type="button" data-open-fx="preloader">Replay intro ↻</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-themeReveal" data-fx="themeReveal">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="themeReveal">themeReveal — light/dark with a View Transitions circular wipe</p></div>
+            <div class="btn-row" style="margin-top: 0">
+              <button class="eq-btn" data-theme>Toggle theme</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="fx" id="fx-inkWipe" data-fx="inkWipe">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="inkWipe">inkWipe — brush page transition: cover → swap → unveil, one continuous stroke</p></div>
+            <div class="btn-row" style="margin-top: 0">
+              <button class="eq-btn" type="button" data-wipe-run>Run page transition</button>
+              <strong class="wipe-swap" data-wipe-swap>Page A</strong>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- ============================== 09 SVG ============================== -->
+      <section class="cat last-cat" id="cat-svg" data-cat="svg" data-cat-name="Logos &amp; SVG">
+        <header class="cat-head" data-solo="">
+          <p class="label"><span data-cat-num></span> · <span data-cat-count></span></p>
+          <h2><span class="ak-mask"><span class="ak-mask__inner" data-mask>Logos &amp; SVG</span></span></h2>
+          <p class="cat-blurb">Vector reveals — logos, paths, brand marks.</p>
+          <div class="rule" data-rule></div>
+        </header>
+
+        <article class="fx" id="fx-logoReveal" data-fx="logoReveal">
+          <div class="fx-in">
+            <div class="fx-head"><p class="label" data-effect="logoReveal">logoReveal — staggered SVG paths assemble the wordmark</p></div>
+            <svg data-logo viewBox="0 0 400 80" fill="none" xmlns="http://www.w3.org/2000/svg" style="width: min(400px, 80vw)">
+              <path class="svg-anim-path" d="M4 76V4h30c14 0 24 3 30 9 6 6 9 15 9 27s-3 21-9 27c-6 6-16 9-30 9H4Zm24-20h6c6 0 10-2 12-6 2-4 3-9 3-15s-1-11-3-15c-2-4-6-6-12-6h-6v42Z" fill="currentColor"/>
+              <path class="svg-anim-path" d="M92 76V4h24v72H92Z" fill="currentColor"/>
+              <path class="svg-anim-path" d="M136 76V4h24l30 44V4h24v72h-24l-30-44v44h-24Z" fill="currentColor"/>
+              <path class="svg-anim-path" d="M262 76l-40-72h26l26 48 26-48h26l-40 72h-24Z" fill="currentColor"/>
+            </svg>
+          </div>
+        </article>
+      </section>
+
+      <footer data-solo="">anim-kit · effects by <a href="https://kalakritico.in" target="_blank">kalakritico.in</a></footer>
     </main>
+    </div>
 
     <script type="importmap">
       {

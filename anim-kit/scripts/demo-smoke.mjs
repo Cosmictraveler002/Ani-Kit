@@ -279,6 +279,108 @@ for (const entry of PROMPT_ENTRIES) {
   );
 }
 
+/* Categorised layout: one <article data-fx> per catalogue effect, filed in
+   the <section class="cat"> of its taxonomy category, sections in taxonomy
+   order with the taxonomy's names — the page, the index tiles, the dock and
+   the docs can never disagree about where an effect lives. */
+const articles = [...doc.querySelectorAll("article[data-fx]")];
+const articleIds = articles.map((a) => a.dataset.fx);
+assert.equal(new Set(articleIds).size, articleIds.length, "each effect gets exactly one <article data-fx>");
+assert.deepEqual(
+  [...promptIds].filter((id) => !articleIds.includes(id)),
+  [],
+  "every catalogue effect needs its own <article data-fx> (its window renders it)",
+);
+assert.deepEqual(
+  articleIds.filter((id) => !promptIds.has(id)),
+  [],
+  "no <article data-fx> without a catalogue entry",
+);
+for (const a of articles) {
+  const sec = a.closest("section.cat[data-cat]");
+  const cls = classify(a.dataset.fx);
+  assert.equal(
+    sec?.dataset.cat,
+    cls.category,
+    `effect "${a.dataset.fx}" sits in section "${sec?.dataset.cat}" but its taxonomy category is "${cls.category}"`,
+  );
+  assert.ok(
+    a.querySelector(`[data-effect~="${a.dataset.fx}"]`),
+    `article "${a.dataset.fx}" must carry its own labelled chip`,
+  );
+}
+const catSections = [...doc.querySelectorAll("section.cat[data-cat]")];
+assert.deepEqual(
+  catSections.map((s) => s.dataset.cat),
+  payload.categories.map((c) => c.id),
+  "category sections must follow taxonomy order",
+);
+for (const s of catSections) {
+  const cat = payload.categories.find((c) => c.id === s.dataset.cat);
+  assert.equal(s.dataset.catName, cat.name, `section "${cat.id}" must use the taxonomy name`);
+  assert.equal(
+    s.querySelector(".cat-blurb")?.textContent.trim(),
+    cat.blurb,
+    `section "${cat.id}" blurb must match the taxonomy blurb`,
+  );
+}
+const tiles = [...doc.querySelectorAll("#cat-index .cat-tile")];
+assert.equal(tiles.length, payload.categories.length, "index renders one tile per category");
+assert.equal(
+  doc.querySelectorAll("#cat-index [data-open-fx]").length,
+  PROMPT_ENTRIES.length,
+  "index pills open every effect exactly once",
+);
+// Side rail: one group per category in taxonomy order, every effect linked
+// exactly once (to its article) with an open-window button beside it.
+const sideGroups = [...doc.querySelectorAll("#side-nav [data-side-cat]")];
+assert.deepEqual(
+  sideGroups.map((g) => g.dataset.sideCat),
+  payload.categories.map((c) => c.id),
+  "side rail must list the categories in taxonomy order",
+);
+const sideLinks = [...doc.querySelectorAll("#side-nav [data-fx-link]")];
+assert.deepEqual(
+  sideLinks.map((a) => a.dataset.fxLink).sort(),
+  [...promptIds].sort(),
+  "side rail must link every effect exactly once",
+);
+for (const a of sideLinks) {
+  assert.equal(a.getAttribute("href"), `#fx-${a.dataset.fxLink}`, `side link "${a.dataset.fxLink}" must target its article`);
+  const g = a.closest("[data-side-cat]");
+  assert.equal(g.dataset.sideCat, classify(a.dataset.fxLink).category, `side link "${a.dataset.fxLink}" is filed under the wrong category`);
+}
+assert.equal(doc.querySelectorAll("#side-nav .side__open[data-open-fx]").length, PROMPT_ENTRIES.length, "every side link gets an open button");
+assert.equal(
+  doc.querySelectorAll("#cat-chips .cat-chip").length,
+  payload.categories.length + 1,
+  "index chips: All + one per category",
+);
+assert.ok(doc.getElementById("fx-window")?.hasAttribute("hidden"), "effect window starts hidden");
+assert.equal(typeof kit.openFxWindow, "function", "effect window opener exposed");
+console.log(`ok  layout — ${catSections.length} category sections, ${articles.length} effect articles, index + window wired`);
+
+/* Prompt hygiene: every selector a prompt's usage initialises must exist in
+   that prompt's own markup — otherwise the copy-paste index.html silently
+   no-ops for that call. */
+for (const entry of PROMPT_ENTRIES) {
+  const box = doc.createElement("div");
+  box.innerHTML = entry.markup;
+  const sels = [...entry.usage.matchAll(/["']((?:[.#[]|[a-z]+[.[])[^"']*)["']/g)]
+    .map((m) => m[1])
+    .filter((s) => !/^#[0-9a-f]{3,8}$/i.test(s)); // colours, not selectors
+  for (const sel of sels) {
+    let hit = null;
+    try {
+      hit = box.querySelector(sel);
+    } catch {
+      continue; // not a selector (e.g. a CSS value string)
+    }
+    assert.ok(hit, `prompt "${entry.id}": usage targets ${sel} but its markup has no such element`);
+  }
+}
+console.log("ok  prompt hygiene — every usage selector exists in its own markup");
+
 /* Taxonomy: exactly one home per effect, no ghosts, payload mirrors it. */
 const treeEffects = taxonomyEffects();
 assert.equal(

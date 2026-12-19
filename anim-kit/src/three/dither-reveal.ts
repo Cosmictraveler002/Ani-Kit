@@ -26,10 +26,14 @@
  * - **Cover crop in-shader.** The texture is sampled with `object-fit: cover`
  *   maths (`scale = uRes / uTexSize`, windowed around the centre), so any
  *   source aspect fills the card without letterboxing.
- * - **Trigger model.** The reveal fires once, when the texture is decoded
- *   *and* the wrapper has been on screen (`play: "visible"`, the default) —
- *   a reveal that runs before anyone can see it is not a reveal. `play:
- *   "load"` fires it the moment the texture lands, regardless of viewport.
+ * - **Trigger model.** The reveal fires when the texture is decoded *and*
+ *   the wrapper has scrolled past a ScrollTrigger `start` (`play:
+ *   "visible"`, the default; `"top 75%"`) — a reveal that runs before
+ *   anyone can see it is not a reveal. (It used to arm on an
+ *   IntersectionObserver with an 80px margin, so it fired while the image
+ *   was still a sliver at the bottom edge — or already off-screen on load.)
+ *   `replay: true` rewinds to the plate on leave-back and reveals again on
+ *   re-enter. `play: "load"` fires the moment the texture lands.
  * - **Fidelity.** `destroy()` kills the tween + observers/listeners, disposes
  *   geometry/material/texture/renderer, removes the canvas and restores the
  *   `<img>` opacity and wrapper position it changed.
@@ -41,7 +45,7 @@
  *   <figure class="shot" data-reveal><img src="photo.jpg" alt="" /></figure>
  */
 import * as THREE from "three";
-import { gsap, initGSAP } from "../core/gsap.js";
+import { gsap, ScrollTrigger, initGSAP } from "../core/gsap.js";
 import { guard } from "../core/guard.js";
 import { one } from "../core/util.js";
 import type { CommonOptions, Destroy, TargetLike } from "../core/types.js";
@@ -76,6 +80,17 @@ export interface DitherRevealOptions extends CommonOptions {
    * @default "visible"
    */
   play?: "load" | "visible";
+  /**
+   * ScrollTrigger start for `play: "visible"` — the reveal waits until the
+   * wrapper's top crosses this line, like every other enter reveal.
+   * @default "top 75%"
+   */
+  start?: string;
+  /**
+   * Rewind to the plate when scrolling back above `start`, and reveal again
+   * on the next entry (`play: "visible"` only). @default false
+   */
+  replay?: boolean;
   /** Device-pixel-ratio cap. @default 2 */
   dpr?: number;
 }
@@ -180,6 +195,8 @@ export function ditherReveal(target: TargetLike, options: DitherRevealOptions = 
     detail = 4,
     hard = true,
     play = "visible",
+    start = "top 75%",
+    replay = false,
     dpr = 2,
   } = options;
 
@@ -300,23 +317,44 @@ export function ditherReveal(target: TargetLike, options: DitherRevealOptions = 
 
     /* ---------------- loop / observers ---------------- */
 
+    /* Arming: a ScrollTrigger start line, like the other enter reveals. */
+    let st: ScrollTrigger | null = null;
+    if (play === "visible") {
+      st = ScrollTrigger.create({
+        trigger: host,
+        start,
+        onEnter: () => {
+          seen = true;
+          tryPlay();
+        },
+        onLeaveBack: replay
+          ? () => {
+              seen = false;
+              if (!played) return;
+              played = false;
+              revealTween?.kill();
+              revealTween = gsap.to(uniforms.uProgress, {
+                value: 0,
+                duration: Math.min(0.6, duration * 0.5),
+                ease: "power2.in",
+                overwrite: true,
+              });
+            }
+          : undefined,
+      });
+    }
+
+    /* Rendering only runs while the wrapper is (nearly) on screen. */
     let visible = true;
     let io: IntersectionObserver | null = null;
     if (typeof IntersectionObserver === "function") {
       io = new IntersectionObserver(
         ([entry]) => {
           visible = entry.isIntersecting;
-          if (entry.isIntersecting) {
-            seen = true;
-            tryPlay();
-          }
         },
         { rootMargin: "80px" },
       );
       io.observe(host);
-    } else {
-      seen = true; // no viewport signal available — play on load instead
-      tryPlay();
     }
 
     let ro: ResizeObserver | null = null;
@@ -350,6 +388,7 @@ export function ditherReveal(target: TargetLike, options: DitherRevealOptions = 
       gsap.ticker.remove(render);
       revealTween?.kill();
       gsap.killTweensOf(uniforms.uProgress);
+      st?.kill();
       io?.disconnect();
       ro?.disconnect();
       uniforms.uTex.value?.dispose();

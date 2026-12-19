@@ -56,7 +56,7 @@ const THREE_EPILOGUE = `
 `;
 
 /** Version-pinned CDN release that every prompt's procedure points at. */
-export const CDN_VERSION = "1.6.1";
+export const CDN_VERSION = "1.6.2";
 
 /**
  * Optional peer served by the `./three` subpath — the pin printed in WebGL
@@ -407,7 +407,7 @@ export const TAXONOMY = [
   {
     id: "intro",
     name: "Intros & transitions",
-    blurb: "Entrance moments — loaders, theme wipes.",
+    blurb: "Entrance moments — loaders, theme wipes, page transitions.",
     subcategories: [
       { id: "preloaders", name: "Preloaders", effects: ["preloader"] },
       { id: "theme", name: "Theme wipes", effects: ["themeReveal"] },
@@ -493,7 +493,10 @@ export const PROMPT_ENTRIES = [
       "A floaty, inertial page scroll. Lenis drives the scroll and anim-kit keeps ScrollTrigger in sync with it.",
     imports: ["smoothScroll"],
     markup: `<!-- No special markup — works on the document itself.
-     Optional: give the scroller a wrapper if you are not scrolling <body>. -->`,
+     Optional: give the scroller a wrapper if you are not scrolling <body>. -->
+
+<!-- A target for scroller.scrollTo() in the usage below: -->
+<section id="work">…</section>`,
     usage: `const scroller = smoothScroll({ lerp: 0.08, smoothWheel: true });
 
 // Programmatic scrolling that respects the smooth scroller:
@@ -529,7 +532,7 @@ console.log(scroller.active);`,
     summary:
       "The intro overlay: a number counts 0→100 while an SVG glyph fills with an inset() clip-path, then the glyph blows up and the backdrop fades away.",
     imports: ["preloader"],
-    markup: `<div id="preloader">
+    markup: `<div id="preloader" data-preloader>
   <div data-backdrop></div>
   <div class="glyph-wrap">
     <svg data-glyph viewBox="0 0 76 343"><!-- glyph paths --></svg>
@@ -557,6 +560,7 @@ console.log(scroller.active);`,
       ["sessionGuard", "`true`", "Hide when already shown this session."],
       ["storageKey", "`'ak-preloader-shown'`", "sessionStorage key for the guard."],
       ["onComplete", "—", "Called once the overlay has finished and can be removed."],
+      ["force", "`false`", "Run even under `prefers-reduced-motion`."],
     ],
     notes: [
       "Accepts **both** call forms: `preloader(target, options)` and `preloader({ root, ... })`.",
@@ -604,7 +608,7 @@ wipe.destroy();`,
   {
     id: "navHide",
     title: "Hide-on-scroll nav",
-    summary: "A header that slides out of view when you scroll down and returns when you scroll up.",
+    summary: "A header that slides out of view when you scroll down and returns when you scroll up — parked out of the way near the very top, where the hero owns the screen.",
     imports: ["navHide"],
     markup: `<nav data-nav>
   <span class="brand">Brand</span>
@@ -612,7 +616,7 @@ wipe.destroy();`,
 </nav>`,
     usage: `const destroy = navHide("[data-nav]", { threshold: 200 });`,
     options: [
-      ["threshold", "`200`", "Distance from the top under which the nav is always visible."],
+      ["threshold", "`200`", "Distance from the top under which the nav stays **hidden** (parked out of the hero's way)."],
       ["hideY", "`-100`", "Hide offset in px (negative = slide up)."],
       ["mobileBreakpoint", "`768`", "Below this width the nav is pinned visible."],
       ["startHidden", "`true`", "Start hidden."],
@@ -620,7 +624,8 @@ wipe.destroy();`,
     ],
     notes: [
       "Give the nav `position: fixed` (or sticky) in CSS — the effect only animates the transform.",
-      "Destroy kills its ScrollTrigger and clears the transform.",
+      "Within `threshold` px of the top the nav is hidden; past it, scrolling down hides it and scrolling up shows it. Under `mobileBreakpoint` it is always visible.",
+      "Destroy removes its scroll listener, kills in-flight tweens and clears the transform.",
     ],
   },
   {
@@ -684,7 +689,9 @@ console.log(menu.isOpen());`,
 
 <p data-lines>
   Every line of this paragraph is split into a mask and slid up on scroll.
-</p>`,
+</p>
+
+<h2 data-headline>Per-character masked rise.</h2>`,
     usage: `// Above the fold — plays immediately:
 lineReveal("[data-hero-text]", { mode: "immediate", delay: 0.35 });
 
@@ -795,6 +802,7 @@ unfoldReveal("[data-unfold-x]", { axis: "x", origin: "left", duration: 1.2 });`,
     imports: ["clipWipe"],
     markup: `<figure data-clip><img src="…" alt="…" /></figure>
 <h2 data-clip-frame>Wipes out of a frame.</h2>
+<figure data-clip-corner><img src="…" alt="…" /></figure>
 <figure data-clip-scrub><img src="…" alt="…" /></figure>`,
     usage: `// Grow rightward from the left edge:
 const destroy = clipWipe("[data-clip]", { from: "left" });
@@ -859,6 +867,7 @@ clipWipe("[data-clip-scrub]", { from: "frame", inset: 8, scrub: 0.5, start: "top
   <div class="n" data-count>0</div>
   <div class="n" data-count-scroll>0</div>
   <div class="n" data-count-pad>0</div>
+  <div class="n" data-progress>0%</div>
 </div>`,
     usage: `counter("[data-count]", { to: 240, duration: 3, suffix: "+" });
 counter("[data-count-scroll]", { to: 98, onScroll: true });
@@ -1006,7 +1015,8 @@ const destroy = marquee("[data-marquee-track]", { speed: 40, pauseOnHover: false
       "Images and video that arrive slightly oversized and ease down to size as the section enters — or scrubbed to scroll progress. Content lands instead of popping in.",
     imports: ["mediaSettle"],
     markup: `<figure data-settle><img src="…" alt="…" /></figure>
-<figure data-settle><img src="…" alt="…" /></figure>`,
+<figure data-settle><img src="…" alt="…" /></figure>
+<figure data-settle-scrub><img src="…" alt="…" /></figure>`,
     usage: `// One-shot on enter (scale 1.15 → 1):
 const destroy = mediaSettle("[data-settle]", { from: 1.15, duration: 1.5 });
 
@@ -1144,7 +1154,9 @@ mediaSettle("[data-settle-scrub]", { scrub: 0.5, start: "top bottom", end: "top 
     summary:
       "Each character churns through the alphabet and settles on its final glyph, left to right — the cipher/decode reveal for headlines, labels and links.",
     imports: ["scrambleText"],
-    markup: `<p data-scramble>Characters decode before they land.</p>
+    markup: `<h1 data-headline>Decoded on load.</h1>
+
+<p data-scramble>Characters decode before they land.</p>
 
 <a href="#" data-scramble-hover>hover me</a>`,
     usage: `// Plays once when scrolled into view:
@@ -1181,6 +1193,12 @@ scrambleText("[data-scramble-hover]", { mode: "hover", durationPerChar: 0.12 });
   <span>Design</span>
   <span>Build</span>
   <span>Motion</span>
+</span>
+
+<span class="ak-roll" data-roll-rev>
+  <span>fast</span>
+  <span>fluid</span>
+  <span>framework-free</span>
 </span>`,
     usage: `const destroy = rollText("[data-roll]", { interval: 2.2, duration: 0.6 });
 
@@ -1440,11 +1458,12 @@ theme.set("dark");
 console.log(theme.current());`,
     options: [
       ["toggle", "—", "Click target that triggers the wipe."],
-      ["storageKey", "`'ak-theme'`", "localStorage key for persistence."],
+      ["storageKey", "`'ak-theme'`", "sessionStorage key — the choice persists for the tab session."],
       ["initial", "`<html>` class", "Initial theme; defaults to whatever is on `<html>`."],
       ["origin", "`'50% 50%'`", "Circle origin — CSS position or an element."],
       ["duration", "`1`", "Animation duration, seconds."],
       ["onChange", "—", "`(theme) => {}` callback."],
+      ["force", "`false`", "Note: inverted here — `true` skips the wipe and swaps the theme instantly."],
     ],
     notes: [
       "Returns a **handle** (`{ set, toggle, current, destroy }`).",
@@ -1706,7 +1725,9 @@ destroy();`,
   duration: 1.15,   // seconds
   maskScale: 50,    // fbm frequency across the element — lump scale of the edge
   hard: true,       // the signature speckle (false = soft dissolve)
-  play: "visible",  // fire when the wrapper scrolls into view
+  play: "visible",  // fire when the wrapper crosses the start line…
+  start: "top 75%", // …a ScrollTrigger position, like every enter reveal
+  replay: false,    // true = rewind to the plate on leave-back, reveal again on re-enter
 });
 destroy();`,
     options: [
@@ -1718,7 +1739,9 @@ destroy();`,
       ["spread", "`0.35`", "How far (normalised radius) the noise can push the boundary ahead of / behind the clean circle."],
       ["detail", "`4`", "fbm octaves — 1 is a soft blob, 6 is gritty."],
       ["hard", "`true`", "Hard-edged speckle (the signature) vs a soft dissolve."],
-      ["play", "`\"visible\"`", "`\"visible\"` fires on first viewport entry, `\"load\"` when the texture decodes (falls back to `load` without IntersectionObserver)."],
+      ["play", "`\"visible\"`", "`\"visible\"` fires when the wrapper crosses `start`, `\"load\"` as soon as the texture decodes."],
+      ["start", "`\"top 75%\"`", "ScrollTrigger start line for `play: \"visible\"` — the reveal waits until the wrapper's top crosses it."],
+      ["replay", "`false`", "Rewind to the plate on leave-back and reveal again on re-enter (`play: \"visible\"` only)."],
       ["dpr", "`2`", "Device-pixel-ratio cap."],
       ["force", "`false`", "Run even under `prefers-reduced-motion`."],
     ],
@@ -1727,7 +1750,8 @@ destroy();`,
       "**The `<img>` keeps layout and alt text**: the canvas covers the wrapper and only takes over its pixels once the texture has decoded — with a plate the placeholder covers from load, without one the image only steps aside when the reveal actually starts. A texture 404 leaves the plain `<img>` untouched.",
       "**Cover crop in-shader** (`object-fit: cover` maths), so any source aspect fills any card aspect without letterboxing.",
       "**Silent no-op ladder**: missing target → no-op; no `WebGLRenderingContext` (SSR, jsdom, WebGL disabled) → no-op *before* any context probe; renderer refused → no-op; reduced motion → the canvas never mounts and the static image is the resting state. Nothing ever logs.",
-      "`destroy()` kills the tween + observers, disposes geometry/material/texture/renderer, removes the canvas and restores the image opacity and wrapper position.",
+      "**Timing:** the reveal is armed by a ScrollTrigger `start` line (default `\"top 75%\"`), so it plays where the reader is looking — not while the image is still a sliver at the bottom edge. Give it room: `duration: 2` reads as a develop, `1.15` as a snap.",
+      "`destroy()` kills the tween + ScrollTrigger + observers, disposes geometry/material/texture/renderer, removes the canvas and restores the image opacity and wrapper position.",
     ],
   },
   {
